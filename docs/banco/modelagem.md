@@ -1,10 +1,41 @@
-# Modelagem do Banco de Dados — IoT Production Manager
+<div align="center">
 
-Projeto conceitual do banco de dados do IoT Production Manager: o negócio
-que ele atende, as entidades, os atributos, os relacionamentos e as regras
-que valem sobre eles.
+# IoT Production Manager
+
+## Modelagem do Banco de Dados
+
+**Banco de Dados II — Projeto Final de Banco de Dados**
+
+Professor Getulio
+
+Jonathan Dos Santos Bezerra — RA E0515703
+
+</div>
 
 ---
+
+<div style="page-break-before: always;"></div>
+
+## Introdução
+
+O IoT Production Manager é um sistema web de gestão de montagem e teste de
+placas de circuito impresso (PCB), desenvolvido como Projeto Integrador.
+Ele atende a supervisora de uma equipe de produção, que hoje acompanha o
+trabalho em planilhas e na memória das pessoas, e por isso não consegue
+dizer, com segurança, quanto falta em um lote ou quem montou cada parte de
+cada placa.
+
+Este trabalho apresenta o modelo conceitual do banco de dados desse
+sistema. A partir do mini mundo, ele define as entidades, os seus atributos
+e tipos, as chaves primárias, os relacionamentos com o diagrama de entidade
+e relacionamento, o dicionário de dados e as regras de negócio. O modelo é
+também a base da implementação: cada entidade dele vira uma tabela do
+sistema.
+
+---
+
+
+<div style="page-break-before: always;"></div>
 
 ## 1. Mini mundo
 
@@ -70,6 +101,8 @@ O banco de dados existe para a supervisora responder, a qualquer momento:
 
 ---
 
+<div style="page-break-before: always;"></div>
+
 ## 2. Entidades
 
 Cada entidade guarda um tipo de informação de que o negócio precisa. A tabela
@@ -102,6 +135,8 @@ placa e nenhum dado próprio, porque a foto pertence à placa. Por isso
 modelo.
 
 ---
+
+<div style="page-break-before: always;"></div>
 
 ## 3. Atributos e tipos
 
@@ -247,6 +282,8 @@ convenções:
 
 ---
 
+<div style="page-break-before: always;"></div>
+
 ## 4. Chaves primárias
 
 Toda entidade é identificada por um `id`: um número inteiro que o banco gera
@@ -308,6 +345,8 @@ recusa um registro que repita algum deles.
 
 ---
 
+<div style="page-break-before: always;"></div>
+
 ## 5. Relacionamentos
 
 | Relacionamento | Entidades | Cardinalidade | Por que existe |
@@ -326,6 +365,8 @@ recusa um registro que repita algum deles.
 | **registra** | Usuário → Apontamento | 1:N | Um usuário registra muitos apontamentos, e cada apontamento guarda quem o registrou no sistema. |
 | **tem acesso como** | Funcionário → Usuário | 1:1, opcional | Hoje nenhum funcionário tem acesso. Quando um ganhar, ele fica ligado a um usuário, e um usuário a no máximo um funcionário. Os dois lados são opcionais: a supervisora é usuário sem ser funcionário. |
 
+<div style="page-break-before: always;"></div>
+
 ### Diagrama de entidade e relacionamento
 
 O DER abaixo mostra as 13 entidades, os seus atributos e os relacionamentos
@@ -338,6 +379,8 @@ O arquivo editável é o [`der.drawio`](der.drawio).
 ![Diagrama de entidade e relacionamento do IoT Production Manager](der.png)
 
 ---
+
+<div style="page-break-before: always;"></div>
 
 ## 6. Dicionário de dados
 
@@ -478,6 +521,8 @@ aceitos.
 
 ---
 
+<div style="page-break-before: always;"></div>
+
 ## 7. Regras de negócio
 
 Regras seguindo a ordem do mini mundo: a receita, a produção, os
@@ -503,3 +548,28 @@ apontamentos, as consultas e o acesso.
 | **RN16 — Acesso do técnico** | O técnico, quando existir, só registra apontamentos (montagem e teste) e consulta o que precisa para isso. Ele não altera cadastros, receitas, procedimentos nem componentes. |
 | **RN17 — Usuário ativo** | Só um usuário ativo entra no sistema. Os registros feitos por um usuário que ficou inativo continuam como estão. |
 | **RN18 — Histórico preservado** | Nada que um apontamento referencia é apagado: unidade, etapa, funcionário e usuário. Funcionários e usuários que saem são desativados, e procedimentos usados seguem a RN04. Assim todo apontamento continua dizendo quem fez o quê, em qual unidade. |
+
+---
+
+<div style="page-break-before: always;"></div>
+
+## Conclusão
+
+O modelo responde às quatro perguntas que motivaram o projeto. "Quanto
+falta?" sai das etapas do procedimento de cada lote ainda sem apontamento.
+"Quem fez?" sai dos apontamentos, que ligam cada funcionário a uma etapa de
+uma unidade. "Como se faz?" sai da receita de cada placa. "Quanto
+material?" sai dos itens da receita multiplicados pelas unidades do lote.
+
+Três decisões dão ao modelo a sua forma. O apontamento é feito por etapa do
+procedimento, e não por placa inteira: é o que permite saber quem montou
+cada parte, e a mesma etapa que ensina a montar registra quem montou. Os
+procedimentos são nomeados e nunca alterados depois de usados, o que
+permite lotes diferentes seguirem jeitos diferentes de montar sem apagar a
+história dos anteriores. E cada informação é guardada em um lugar só: o
+tipo de uma etapa fica na etapa, e o que pode ser calculado, como o estado
+de uma unidade ou o consumo de componentes, não é guardado.
+
+Com o modelo definido, o próximo passo é a implementação do sistema, em que
+cada entidade do diagrama vira uma tabela e as regras de negócio passam a
+ser verificadas pelo próprio sistema.
